@@ -13,6 +13,8 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
+  static const _pageTransitionDuration = Duration(milliseconds: 260);
+
   int _index = 0;
 
   void _openTab(int index) {
@@ -29,7 +31,30 @@ class _HomeShellState extends State<HomeShell> {
     ];
 
     return Scaffold(
-      body: pages[_index],
+      body: AnimatedSwitcher(
+        duration: _pageTransitionDuration,
+        reverseDuration: _pageTransitionDuration,
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) {
+          final slideAnimation = Tween<Offset>(
+            begin: const Offset(0.025, 0),
+            end: Offset.zero,
+          ).animate(animation);
+
+          return FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: slideAnimation,
+              child: child,
+            ),
+          );
+        },
+        child: KeyedSubtree(
+          key: ValueKey(_index),
+          child: pages[_index],
+        ),
+      ),
       extendBody: true,
       bottomNavigationBar: SafeArea(
         top: false,
